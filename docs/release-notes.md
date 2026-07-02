@@ -4,6 +4,99 @@
 
 หน้านี้ใช้สำหรับสรุปสิ่งที่เปลี่ยนแปลงในแต่ละ Revision เพื่อให้ผู้ใช้งานทราบว่ามีอะไรใหม่ก่อนทำการอัปเดต
 
+# FindEndPromise
+
+## Release Notes
+
+---
+
+# Revision 142 {#rev142}
+**Release Date:** 2026-07-03
+
+## Overview
+
+Revision 142 เป็น Hotfix สำหรับระบบ Auto Update เพื่อเพิ่มความเสถียรในการตรวจสอบเวอร์ชันใหม่ หลังจากโปรแกรมถูกอัปเดตผ่าน `FindEndPromiseUpdater.exe`
+
+---
+
+## Fixed
+
+### แก้ไขปัญหาหลัง Auto Update
+
+**อาการ**
+
+- หลังจาก `FindEndPromiseUpdater.exe` ทำการ Update เสร็จ และเปิด `FindEndPromise.exe` ผ่าน Shell
+- บางเครื่อง Client ไม่สามารถอ่านค่า `path_autoupdate` จากฐานข้อมูล `FindEndPromise.mdb` ได้
+- ส่งผลให้โปรแกรมแจ้งข้อความ
+
+```
+ยังไม่ได้กำหนด Update Folder
+```
+
+และไม่สามารถตรวจสอบเวอร์ชันใหม่ได้
+
+---
+
+## Solution
+
+ปรับปรุงขั้นตอนการอ่านค่า `path_autoupdate`
+
+ลำดับการทำงานใหม่
+
+1. อ่านค่าจาก `tblKeepValue.path_autoupdate`
+2. หากไม่สามารถอ่านค่าได้ จะอ่านจาก Windows Registry
+3. หาก Registry ไม่มีค่า
+   - ให้ผู้ใช้ระบุ Update Folder เพียงครั้งแรก
+   - บันทึกค่าไว้ใน Registry
+4. หากผู้ใช้ไม่ระบุค่า จะใช้ Default Update Path
+
+Default Path
+
+```
+\\DATAOFFICE\software\AutoUpdateFindendpro\
+```
+
+---
+
+## Windows Registry
+
+ใช้ Key ดังนี้
+
+```
+HKEY_CURRENT_USER
+└─ Software
+   └─ VB and VBA Program Settings
+      └─ FindEndPromise
+         └─ AutoUpdate
+            └─ path_autoupdate
+```
+
+---
+
+## Benefits
+
+- รองรับกรณี Auto Update แล้วไม่สามารถอ่านค่า `path_autoupdate` ได้
+- เพิ่มความเสถียรของระบบ Auto Update
+- ไม่ต้องแก้ไขโครงสร้างฐานข้อมูล
+- ไม่กระทบการทำงานของ Client เดิม
+- ใช้งานร่วมกับ Revision ก่อนหน้าได้
+
+---
+
+## Compatibility
+
+- Windows 10
+- Visual Basic 6.0
+- Microsoft Access (Jet 4.0)
+- FindEndPromiseUpdater.exe
+
+---
+
+## Notes
+
+Revision 142 เป็น Hotfix สำหรับเพิ่มความทนทานของระบบ Auto Update โดยใช้ Windows Registry เป็นค่า Fallback ในกรณีที่ไม่สามารถอ่านค่า `path_autoupdate` จากฐานข้อมูลได้หลังเปิดโปรแกรมผ่าน Auto Updater
+
+
 ---
 
 # Revision 141 {#rev141}
